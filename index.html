@@ -136,6 +136,17 @@ font-size:12.5px;background:#fbfcfc}
 .opts label{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--ink2);font-weight:500}
 .opts select{font-size:12px;padding:5px 7px;max-width:175px;border-radius:8px}
 .opts input[type=checkbox]{accent-color:var(--accent);cursor:pointer}
+.opts label.wide{flex-direction:column;align-items:stretch;gap:5px}
+.opts label.wide select{max-width:none;width:100%}
+.team{margin:11px 13px 2px;border:1px solid var(--line2);border-radius:11px;overflow:hidden;background:#fff}
+.trow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:9px 13px;font-size:13px}
+.trow+.trow{border-top:1px solid var(--line2)}
+.trow.main{background:#f7faf9}
+.tname{color:var(--ink2);font-weight:550}
+.trow.main .tname{color:var(--ink);font-weight:650}
+.tpct{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(13,90,82,.09);
+padding:2.5px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+.tval{font-variant-numeric:tabular-nums;font-weight:600;min-width:86px;text-align:right;letter-spacing:-.01em}
 
 .tabs{display:flex;gap:3px;padding:0 22px;border-bottom:1px solid var(--line2);flex-wrap:wrap;background:#fcfdfd}
 .tab{padding:12px 13px;font-size:12.5px;color:var(--ink3);cursor:pointer;border-bottom:2px solid transparent;
@@ -276,18 +287,14 @@ footer{max-width:1460px;margin:0 auto;padding:6px 26px 44px;font-size:11.5px;col
    <div class="panel-h">Honorarios</div>
    <div id="sum"><div class="sumrow sub">Sin códigos seleccionados</div></div>
    <div class="opts">
-    <label>Ayudantía
-     <select id="ayud">
+    <label class="wide">Equipo quirúrgico
+     <select id="rep">
       <option value="30" selected>Cirujano 100% + ayudante 30%</option>
-      <option value="msp">Norma MSP · ayudante 20%</option>
-      <option value="reparto">Reparto interno 75 / 25</option>
-      <option value="no">Sin ayudante</option>
-     </select></label>
-    <label>Cirujanos
-     <select id="cocir">
-      <option value="1" selected>Un cirujano</option>
-      <option value="150">Dos · 100% + co-cirujano 50%</option>
-      <option value="125">Dos · mod. 62 (125%, mitades)</option>
+      <option value="msp">Cirujano 100% + ayudante 20% · norma MSP</option>
+      <option value="reparto">Reparto interno · cirujano 75% / ayudante 25%</option>
+      <option value="150">Cirujano 100% + co-cirujano 50%</option>
+      <option value="125">Mod. 62 · 62,5% cada cirujano</option>
+      <option value="solo">Solo el cirujano · 100%</option>
      </select></label>
     <label>Criterio múltiples
      <select id="crit">
@@ -328,12 +335,13 @@ const CENTROS=[["HDLV · Hospital de los Valles",51],["Hospital Axxis",51],["SIM
 let cur=null, loaded=[], items=[], tab='plan', openG={};
 const $=s=>document.querySelector(s);
 const money=n=>'$'+n.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pctF=n=>(n%1?String(n).replace('.',','):n)+'%';
 const uvrF=n=>n.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const esc=s=>(s||'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
 function look(c){return DB[c]||ALL[c]||null}
-function save(){try{localStorage.setItem('hv3',JSON.stringify({c:$('#centro').value,p:$('#punto').value,a:$('#ayud').value}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem('hv3')||'{}');if(d.c!==undefined)$('#centro').value=d.c;if(d.p)$('#punto').value=d.p;if(d.a)$('#ayud').value=d.a}catch(e){}}
+function save(){try{localStorage.setItem('hv3',JSON.stringify({c:$('#centro').value,p:$('#punto').value,a:$('#rep').value}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('hv3')||'{}');if(d.c!==undefined)$('#centro').value=d.c;if(d.p)$('#punto').value=d.p;if(d.a&&$('#rep').querySelector('[value="'+d.a+'"]'))$('#rep').value=d.a}catch(e){}}
 
 function renderList(filter){
  const f=norm(filter);
@@ -470,26 +478,35 @@ function calc(){
  if(cm.checked) modPct+=5;
  const brutoBase=bruto;
  bruto=bruto*(1+modPct/100);
- const co=$('#cocir').value, ay=$('#ayud').value;
- let cir=bruto,a1=0,a2=0,totalPro=bruto,nota='';
- if(co==='150'){ totalPro=bruto*1.5; cir=bruto; a1=bruto*0.5; nota='Dos cirujanos: el principal cobra el 100% y el co-cirujano el 50%, sobre un total del 150%.'; }
- else if(co==='125'){ totalPro=bruto*1.25; cir=totalPro/2; a1=totalPro/2; nota='Modificador 62 del tarifario: 125% del honorario repartido en partes iguales.'; }
- else if(ay==='30'){ a1=bruto*0.30; totalPro=bruto+a1; nota='El ayudante factura el 30% adicional al honorario del cirujano; el cirujano cobra el 100%.'; }
- else if(ay==='msp'){ a1=bruto*0.20; totalPro=bruto+a1; nota='Norma MSP: el primer ayudante factura el 20% adicional al honorario del cirujano.'; }
- else if(ay==='reparto'){ cir=bruto*0.75; a1=bruto*0.25; totalPro=bruto; nota='Reparto interno: el ayudante sale del mismo rubro, el total facturado no cambia.'; }
+ const repv=$('#rep').value;
+ const co=(repv==='150'||repv==='125')?repv:'1';
+ const ay=(co!=='1'||repv==='solo')?'no':repv;
+ let cir=bruto,a1=0,a2=0,totalPro=bruto,nota='',team=[];
+ if(co==='150'){ totalPro=bruto*1.5; cir=bruto; a1=bruto*0.5;
+  team=[['Cirujano',100,cir],['Co-cirujano',50,a1]];
+  nota='Dos cirujanos: el principal cobra el 100% y el co-cirujano el 50%, sobre un total del 150%.'; }
+ else if(co==='125'){ totalPro=bruto*1.25; cir=totalPro/2; a1=totalPro/2;
+  team=[['Cirujano 1',62.5,cir],['Cirujano 2',62.5,a1]];
+  nota='Modificador 62 del tarifario: 125% del honorario repartido en partes iguales.'; }
+ else if(ay==='30'){ a1=bruto*0.30; totalPro=bruto+a1;
+  team=[['Cirujano',100,cir],['Ayudante',30,a1]];
+  nota='El ayudante factura el 30% adicional al honorario del cirujano; el cirujano cobra el 100%.'; }
+ else if(ay==='msp'){ a1=bruto*0.20; totalPro=bruto+a1;
+  team=[['Cirujano',100,cir],['Ayudante',20,a1]];
+  nota='Norma MSP: el primer ayudante factura el 20% adicional al honorario del cirujano.'; }
+ else if(ay==='reparto'){ cir=bruto*0.75; a1=bruto*0.25; totalPro=bruto;
+  team=[['Cirujano',75,cir],['Ayudante',25,a1]];
+  nota='Reparto interno: el ayudante sale del mismo rubro, el total facturado no cambia.'; }
+ else { team=[['Cirujano',100,cir]]; }
  let h=`<div class="sumrow"><span>Honorario quirúrgico</span><span>${money(bruto)}</span></div>
  <div class="sumrow sub"><span>${uvrF(uvrTot)} UVR × ${money(pq)}${modPct?' · base '+money(brutoBase):''}</span><span></span></div>`;
  if(modPct) h+=`<div class="sumrow sub"><span>Modificadores aplicados: ${(100+modPct)+'%'}${ce.checked?' · emergencia 15%':''}${cm.checked?' · alta complejidad 5%':''}</span><span></span></div>`;
  if(elegible && !cm.checked) h+=`<div class="sumrow sub" style="color:var(--warn)">Este procedimiento supera las 21 UVR: califica para el modificador de alta complejidad.</div>`;
- if(co==='150'){h+=`<div class="sumrow"><span>Cirujano · 100%</span><span>${money(cir)}</span></div><div class="sumrow"><span>Co-cirujano · 50%</span><span>${money(a1)}</span></div>`}
- else if(co==='125'){h+=`<div class="sumrow"><span>Cirujano 1 · 62,5%</span><span>${money(cir)}</span></div><div class="sumrow"><span>Cirujano 2 · 62,5%</span><span>${money(a1)}</span></div>`}
- else if(ay==='30'){h+=`<div class="sumrow"><span>Cirujano · 100%</span><span>${money(cir)}</span></div><div class="sumrow"><span>Ayudante · 30%</span><span>${money(a1)}</span></div>`}
- else if(ay==='msp'){h+=`<div class="sumrow"><span>Cirujano · 100%</span><span>${money(cir)}</span></div><div class="sumrow"><span>Ayudante · 20%</span><span>${money(a1)}</span></div>`}
- else if(ay==='reparto'){h+=`<div class="sumrow"><span>Cirujano · 75%</span><span>${money(cir)}</span></div><div class="sumrow"><span>Ayudante · 25%</span><span>${money(a1)}</span></div>`}
+ h+=`<div class="team">`+team.map((t,i)=>`<div class="trow${i?'':' main'}"><span class="tname">${t[0]}</span><span class="tpct">${pctF(t[1])}</span><span class="tval">${money(t[2])}</span></div>`).join('')+`</div>`;
  h+=`<div class="sumrow total"><span>Total honorarios</span><span>${money(totalPro)}</span></div>`;
  if(nota) h+=`<div class="sumrow sub" style="padding-top:8px">${nota}</div>`;
  $('#sum').innerHTML=h;
- window._calc={act,bruto,brutoBase,modPct,uvrTot,cir,a1,a2,anes,totalPro,pq,co,ay,
+ window._calc={act,bruto,brutoBase,modPct,uvrTot,cir,a1,a2,anes,totalPro,pq,co,ay,team,
   emer:ce.checked,comp:cm.checked};
  renderOut();
 }
@@ -707,11 +724,7 @@ async function pdf(tipo,btn){
   if(C.emer) fila('Modificador de emergencia · 15%', money(C.brutoBase*0.15));
   if(C.comp) fila('Modificador de alta complejidad · 5%', money(C.brutoBase*0.05));
   fila('Honorario quirúrgico', money(C.bruto), true);
-  if(C.co==='150'){fila('Cirujano · 100%', money(C.cir)); fila('Co-cirujano · 50%', money(C.a1));}
-  else if(C.co==='125'){fila('Cirujano 1 · 62,5%', money(C.cir)); fila('Cirujano 2 · 62,5%', money(C.a1));}
-  else if(C.ay==='30'){fila('Cirujano · 100%', money(C.cir)); fila('Ayudante · 30%', money(C.a1));}
-  else if(C.ay==='msp'){fila('Cirujano · 100%', money(C.cir)); fila('Ayudante · 20%', money(C.a1));}
-  else if(C.ay==='reparto'){fila('Cirujano · 75%', money(C.cir)); fila('Ayudante · 25%', money(C.a1));}
+  (C.team||[]).forEach(t=>fila(t[0]+' · '+pctF(t[1]), money(t[2])));
   yy+=2; doc.setDrawColor(15,94,85); doc.setLineWidth(.8); doc.line(W-M-200,yy-10,W-M,yy-10);
   fila('Total honorarios', money(C.totalPro), true);
   doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(120);
@@ -771,7 +784,7 @@ $('#centro').innerHTML=CENTROS.map((c,i)=>`<option value="${i}">${c[0]}</option>
 $('#centro').onchange=()=>{$('#punto').value=CENTROS[+$('#centro').value][1];
  if(window._doc) delete window._doc.ins;
  save();calc();renderDoc()};
-['#punto','#ayud','#cocir'].forEach(s=>$(s).addEventListener('input',()=>{save();calc()}));
+['#punto','#rep'].forEach(s=>$(s).addEventListener('input',()=>{save();calc()}));
 $('#mEme').onchange=()=>calc();
 $('#mCom').onchange=()=>{$('#mCom').dataset.auto='0';calc()};
 $('#crit').onchange=()=>{const v=$('#crit').value;
