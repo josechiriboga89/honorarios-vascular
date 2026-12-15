@@ -337,16 +337,21 @@ let cur=null, loaded=[], items=[], tab='plan', openG={};
 const $=s=>document.querySelector(s);
 const money=n=>'$'+n.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
 const MEDICOS=['Dr. José Ignacio Chiriboga','Dr. Nicolás di Donato','Dr. Pablo Terán'];
-const REGDEF={'Dr. José Ignacio Chiriboga':'7244223577'};
+const REGDEF={'Dr. José Ignacio Chiriboga':'7244223577','Dr. Nicolás di Donato':'1027-2019-2137601',
+ 'Dr. Pablo Terán':'7402R-12-4239'};
+const REGV='3';
 const INSTIT=['HDLV · Hospital de los Valles','Hospital Axxis','SIME · Sistemas Médicos USFQ',
  'Clínica del Quito Tenis','Hospital Metropolitano','Quirurgic','QRA Medicina Especializada',
- 'Consultorio 808 · Hospital Axxis','Hospital Vozandes'];
+ 'Consultorio 808 · Hospital Axxis'];
 const INSDE={'SIME':'SIME · Sistemas Médicos USFQ','Escleroterapia consultorio':'QRA Medicina Especializada','General / referencia':''};
 const insDeCentro=c=>INSDE[c]!==undefined?INSDE[c]:c;
 const SEGUROS=['Particular · sin seguro','Salud S.A.','Ecuasanitas','BMI','Humana','Confiamed','Cruz Blanca',
  'Latina Salud','Best Doctors','Inmedical','Plan Vital','Blue Card','Asisken','Bupa',
  'IESS','ISSFA','ISSPOL','MSP · Red Pública'];
-function regMap(){try{return JSON.parse(localStorage.getItem('hvReg')||'{}')}catch(e){return{}}}
+function regMap(){try{const m=JSON.parse(localStorage.getItem('hvReg')||'{}');
+ if(localStorage.getItem('hvRegV')!==REGV){ Object.keys(REGDEF).forEach(k=>{delete m[k]});
+  localStorage.setItem('hvReg',JSON.stringify(m)); localStorage.setItem('hvRegV',REGV); }
+ return m}catch(e){return{}}}
 function regOf(n){n=(n||'').trim();if(!n)return'';const m=regMap();return m[n]!==undefined?m[n]:(REGDEF[n]||'')}
 function setReg(n,v){n=(n||'').trim();if(!n)return;try{const m=regMap();m[n]=v;localStorage.setItem('hvReg',JSON.stringify(m))}catch(e){}}
 function lastCir(){try{return localStorage.getItem('hvCir')||''}catch(e){return''}}
@@ -819,7 +824,7 @@ async function pdf(tipo,btn){
   doc.text(D.cir, M, sy); sy+=13;
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(90);
   doc.text('Angiología y Cirugía Vascular', M, sy); sy+=12;
-  if(D.reg){ doc.text(/^[\d.\-\s]+$/.test(D.reg)?'Registro SENESCYT: '+D.reg:D.reg, M, sy); sy+=12; } }
+  if(D.reg){ doc.text(/registro/i.test(D.reg)?D.reg:'Registro SENESCYT: '+D.reg, M, sy); sy+=12; } }
  doc.setFont('helvetica','normal'); doc.setTextColor(150); doc.setFontSize(8);
  doc.text('Firma y sello de médico tratante', M, Math.max(sy+4, fy+30));
  doc.setDrawColor(205); doc.setLineWidth(.5);
