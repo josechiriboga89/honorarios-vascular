@@ -312,7 +312,7 @@ details.avisos .note{margin:0 10px 10px;background:#fff}
 .eqtog{background:none;border:0;box-shadow:none;padding:9px 0 0;font-size:12px;font-weight:600;color:var(--accent);text-align:left;cursor:pointer}
 .eqtog:hover{background:none;color:var(--accent2)}
 /* ---- pantalla de inicio ---- */
-.inicio{padding:34px 34px 30px}
+.inicio{padding:26px 28px 26px}
 .ini-h{font-size:19px;font-weight:650;letter-spacing:-.02em}
 .ini-sub{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:20px 0 10px}
 .chips-ini{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
@@ -701,11 +701,10 @@ function renderInicio(){
  FRECUENTES.forEach(id=>{ if(ids.length<6&&!ids.includes(id)&&PACKS.some(p=>p.id===id)) ids.push(id) });
  const ps=ids.map(id=>PACKS.find(p=>p.id===id));
  const rec=casos().slice().sort((a,b)=>(b.editado||b.creado||'').localeCompare(a.editado||a.creado||'')).slice(0,3);
- sh.innerHTML=`<div class="inicio"><div class="ini-h">¿Qué procedimiento vas a facturar?</div>
-  <div class="ini-sub">${Object.keys(u).length?'Los que más usas':'Para empezar'}</div>
+ sh.innerHTML=`<div class="inicio"><div class="ini-sub" style="margin-top:0">Procedimientos frecuentes</div>
   <div class="chips-ini">${ps.map(p=>`<button type="button" class="chipi" data-id="${p.id}"><b>${esc(p.n.split(' — ')[0])}</b><span>${esc(p.g)}</span></button>`).join('')}</div>
   ${rec.length?`<div class="ini-sub">Casos recientes</div><div class="recent">${rec.map(c=>`<div><span><b>${esc(c.paciente)}</b> · ${esc(c.procedimiento||'')} · ${fechaCorta(c.fecha)}</span><button type="button" data-caso="${c.id}">Abrir</button></div>`).join('')}</div>`:''}
-  <div class="ini-tip">O búscalo en la lista de procedimientos por nombre, alias o código.</div></div>`;
+  <div class="ini-tip">Los demás, en la lista de procedimientos: por nombre, alias o código.</div></div>`;
  sh.querySelectorAll('.chipi').forEach(b=>b.onclick=()=>openPack(b.dataset.id));
  sh.querySelectorAll('[data-caso]').forEach(b=>b.onclick=()=>abrirCaso(b.dataset.caso));
 }
