@@ -107,6 +107,8 @@ main{max-width:1520px;margin:0 auto;display:grid;grid-template-columns:268px min
 .bempty{font-size:13px;color:var(--muted);padding:8px 2px}
 .sinrev{font-size:11px;color:var(--ochre);background:var(--ochre-soft);padding:1px 7px;border-radius:999px}
 .lmini{display:none}
+.side-links{margin-top:22px;padding-top:16px;border-top:1px solid var(--rule2)}
+.side-links .linkbtn{font-size:13.5px}
 
 /* ---------- hoja (papel) ---------- */
 #sheet{min-height:240px}
@@ -209,7 +211,7 @@ pre{white-space:pre-wrap;font-family:var(--font);font-size:13.5px;line-height:1.
 .empty{padding:56px 24px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
 
 /* inicio */
-.inicio{padding:48px 34px 40px;max-width:720px}
+.inicio{padding:18px 34px 30px;max-width:760px}
 .ini-h{font-size:30px;font-weight:600;letter-spacing:-.025em;line-height:1.1}
 .ini-lead{font-size:15px;color:var(--ink2);margin-top:10px;max-width:62ch}
 .ini-sub{font-size:14px;font-weight:600;color:var(--ink);margin:34px 0 4px}
@@ -330,6 +332,7 @@ footer p{max-width:90ch}
  .brand{grid-column:1/-1;margin-bottom:16px}
  #buspanel{margin-top:0!important;padding-top:0;border-top:0}
  #buspanel>.panel-h{display:none}
+ .side-links{grid-column:1/-1;margin-top:12px;padding-top:0;border-top:0}
  #colC{grid-column:1;grid-row:2;min-height:0}
  #colR{grid-column:2;grid-row:1 / span 2;align-self:start;position:sticky;top:0;max-height:100vh;overflow-y:auto;
   overscroll-behavior:contain;scrollbar-width:thin}
@@ -349,6 +352,7 @@ footer p{max-width:90ch}
  #colC{min-height:0;box-shadow:0 0 0 1px var(--rule)}
  #colR{padding:22px 16px 30px}
  body.listmin #buspanel{display:none}
+ .side-links{margin-top:12px;padding-top:0;border-top:0}
  .brand{margin-bottom:14px}
  .sheet-h{padding:22px 18px 16px}
  .sheet-h h2{font-size:25px}
@@ -363,7 +367,7 @@ footer p{max-width:90ch}
  .addzone{padding:16px 18px 22px}
  .tabs{padding:0 18px}
  .out{padding:18px 18px 26px;overflow-x:auto}
- .inicio{padding:30px 18px 28px}
+ .inicio{padding:8px 18px 20px}
  footer{padding:18px 18px 26px}
  .ini-h{font-size:25px}
  table.plan{font-size:12.5px}
@@ -406,6 +410,7 @@ footer p{max-width:90ch}
    <div class="search"><input type="text" id="bq" placeholder="Código o descripción" autocomplete="off"></div>
    <div id="bout"></div>
   </div>
+  <div class="side-links"><button type="button" class="linkbtn" id="verCasos" onclick="verRegistro()">Registro de casos</button></div>
  </div>
  <div id="colC">
   <div class="panel" id="sheet"></div>
@@ -686,20 +691,12 @@ function renderInicio(){
  const u=usos(), ids=Object.keys(u).filter(id=>PACKS.some(p=>p.id===id)).sort((a,b)=>u[b]-u[a]).slice(0,6);
  FRECUENTES.forEach(id=>{ if(ids.length<6&&!ids.includes(id)&&PACKS.some(p=>p.id===id)) ids.push(id) });
  const ps=ids.map(id=>PACKS.find(p=>p.id===id));
- const rec=casos().slice().sort((a,b)=>(b.editado||b.creado||'').localeCompare(a.editado||a.creado||'')).slice(0,4);
- sh.innerHTML=`<div class="inicio"><div class="ini-h">Nueva hoja de cobro</div>
-  <p class="ini-lead">Elige el procedimiento en el índice, o empieza por uno de los frecuentes.</p>
-  <div class="ini-sub">Frecuentes</div>
-  <div class="toc">${ps.map(p=>`<button type="button" class="chipi" data-id="${p.id}"><b>${esc(p.n.split(' — ')[0])}</b><span>${esc(p.g)}</span></button>`).join('')}</div>
-  ${rec.length?`<div class="ini-sub">Casos recientes</div><div class="toc">${rec.map(c=>`<button type="button" data-caso="${c.id}"><b>${esc(c.paciente)}</b><span>${esc(c.procedimiento||'')}, ${fechaCorta(c.fecha)}</span></button>`).join('')}</div>`:''}
- <div class="ini-more"><button type="button" class="linkbtn" id="verCasos">Registro de casos${casos().length?' ('+casos().length+')':''}</button></div>
- </div>`;
- const vc=document.getElementById('verCasos'); if(vc) vc.onclick=()=>{document.body.classList.add('vercasos'); tab='cas';
-  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==='cas')); renderOut();
-  const op=document.getElementById('outpanel'); if(op) op.scrollIntoView({behavior:'smooth',block:'start'})};
+ sh.innerHTML=`<div class="inicio"><div class="toc">${ps.map(p=>`<button type="button" class="chipi" data-id="${p.id}"><b>${esc(p.n.split(' — ')[0])}</b><span>${esc(p.g)}</span></button>`).join('')}</div></div>`;
  sh.querySelectorAll('.chipi').forEach(b=>b.onclick=()=>openPack(b.dataset.id));
- sh.querySelectorAll('[data-caso]').forEach(b=>b.onclick=()=>abrirCaso(b.dataset.caso));
 }
+function verRegistro(){ document.body.classList.add('vercasos'); tab='cas';
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==='cas')); renderOut();
+ const op=document.getElementById('outpanel'); if(op) op.scrollIntoView({behavior:'smooth',block:'start'}) }
 function empezarDeCero(btn){
  if(btn&&btn.dataset.ok!=='1'){ btn.dataset.ok='1'; const o=btn.textContent; btn.textContent='Pulsa otra vez para vaciar la hoja';
   clearTimeout(btn._t); btn._t=setTimeout(()=>{btn.dataset.ok='';btn.textContent=o},3500); return }
