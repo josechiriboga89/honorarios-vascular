@@ -609,6 +609,12 @@ function initDL(){ if(DLNS) return DLNS;
   ? Promise.resolve(claude.use('downloads')).catch(()=>null)
   : Promise.resolve(null);
  return DLNS; }
+function descargaClasica(blob,nombre){
+ try{ const u=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=u; a.download=nombre; a.style.display='none'; document.body.appendChild(a); a.click();
+  setTimeout(()=>{try{a.remove();URL.revokeObjectURL(u)}catch(e){}},4000); return true;
+ }catch(e){ return false }
+}
 async function guardarPDF(btn){
  const blob=window._pdfBlob, nombre=window._pdfName;
  if(!blob) return;
@@ -627,7 +633,9 @@ async function guardarPDF(btn){
    setTimeout(()=>{if(msg)msg.textContent=''},4500); return;
   }
  }
- if(msg){ msg.textContent='Usa el icono de descarga del visor'; setTimeout(()=>{msg.textContent=''},4500) }
+ const ok=descargaClasica(blob,nombre);
+ if(msg){ msg.textContent = ok?'Descargado':'Usa el icono de descarga del visor';
+  setTimeout(()=>{msg.textContent=''},3500) }
 }
 function cerrarPDF(){const o=document.getElementById('pdfov');o.classList.remove('on');
  const f=document.getElementById('ovfr'); f.src='about:blank';}
@@ -644,10 +652,15 @@ async function entregarPDF(doc,nombre,btn){
  ov.classList.add('on');
  if(btn){const o=btn.dataset.lbl||btn.textContent; btn.dataset.lbl=o; btn.textContent=o;}
  const ns=await initDL();
- if(ns){ try{ await ns.save({filename:nombre, data:blob});
-   const m=document.getElementById('ovmsg'); if(m){m.textContent='Guardado'; setTimeout(()=>{m.textContent=''},2500)} }
-  catch(e){ const m=document.getElementById('ovmsg');
-   if(m && e && e.code!=='declined'){ m.textContent='Pulsa Descargar para guardarlo'; setTimeout(()=>{m.textContent=''},4000) } } }
+ const m=document.getElementById('ovmsg');
+ if(ns){
+  try{ await ns.save({filename:nombre, data:blob});
+   if(m){m.textContent='Guardado'; setTimeout(()=>{m.textContent=''},2500)} }
+  catch(e){ if(m && e && e.code!=='declined'){ m.textContent='Pulsa Descargar para guardarlo'; setTimeout(()=>{m.textContent=''},4000) } }
+ } else {
+  const ok=descargaClasica(blob,nombre);
+  if(m){ m.textContent = ok?'Descargado':'Pulsa Descargar para guardarlo'; setTimeout(()=>{m.textContent=''},3000) }
+ }
 }
 async function pdf(tipo,btn){
  if(!cur||!window._calc){ if(btn){const o=btn.textContent;btn.textContent='Carga un procedimiento primero';setTimeout(()=>{btn.textContent=o},1800)} return }
