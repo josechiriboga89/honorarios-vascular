@@ -199,7 +199,12 @@ font-weight:400;width:100%}
 .form.doc1 input,.form.doc1 textarea,.form.doc1 select{font-size:13px;padding:7px 9px}
 .form.doc1 select{max-width:none}
 .form.doc1 textarea{min-height:46px}
-.btnrow.docbtn{padding:12px 17px 0;margin-bottom:0;flex-direction:column;gap:8px}
+.btnrow.docbtn{padding:12px 17px 17px;margin-bottom:0;flex-direction:column;gap:8px}
+.form.doc1 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.form.doc1 .pair input{min-width:0}
+.linkbtn{background:none;border:0;box-shadow:none;padding:0 2px;margin:-3px 0 0;font-size:12px;font-weight:550;
+ color:var(--accent);text-align:left;cursor:pointer}
+.linkbtn:hover{background:none;color:var(--accent2);text-decoration:underline}
 .btnrow.docbtn button{width:100%;padding:9px 14px}
 .rules.docnote{padding:12px 17px 16px;font-size:11.5px;line-height:1.55;color:var(--ink3)}
 
@@ -300,19 +305,6 @@ footer{max-width:1460px;margin:0 auto;padding:6px 26px 44px;font-size:11.5px;col
 .sumrow.total2{margin:2px 13px 10px;padding:9px 14px;border:1px solid var(--accent-line);background:var(--accent-soft);
  color:var(--accent2);border-radius:10px;font-weight:650;font-size:13px}
 .sumrow.total2 span:last-child{font-weight:700}
-/* firma, sello y logo */
-.imgs{padding:2px 17px 8px}
-.imgs-h{font-size:10.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin:6px 0 6px}
-.imgs-h span{text-transform:none;letter-spacing:0;font-weight:450}
-.imgrow{display:grid;grid-template-columns:54px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 0;
- border-top:1px solid var(--line2);font-size:12.5px;color:var(--ink2)}
-.imgrow i{display:block;font-style:normal;font-size:10.5px;color:var(--ink3)}
-.imgrow .th{height:32px;border:1px dashed var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;
- background:#fff;overflow:hidden}
-.imgrow .th img{max-height:30px;max-width:52px}
-.imgrow button{font-size:11.5px;padding:4px 10px}
-.imgrow button:disabled{opacity:.45;cursor:not-allowed}
-.imgnote{font-size:11px;color:var(--ink3);line-height:1.45;margin-top:6px}
 /* registro de casos */
 .cas-top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
 .cas-stat{font-size:12.5px;color:var(--ink2);line-height:1.6}
@@ -552,37 +544,8 @@ function renderEq(){ const b=document.getElementById('eqbox'); if(!b) return;
   saveEq();calc()});
  b.querySelectorAll('.eqn').forEach(el=>el.oninput=()=>{EQ[+el.dataset.i].n=el.value;saveEq();calc()}); }
 
-/* ---- firma, sello y logo (solo en este navegador) ---- */
-function imgKey(k,cir){return 'hvImg:'+k+(k==='logo'?'':':'+(cir||'').trim())}
-function imgGet(k,cir){try{const v=localStorage.getItem(imgKey(k,cir));return v?JSON.parse(v):null}catch(e){return null}}
-function imgSet(k,cir,o){try{ if(o) localStorage.setItem(imgKey(k,cir),JSON.stringify(o)); else localStorage.removeItem(imgKey(k,cir)); return true }catch(e){return false}}
-let imgPend=null;
-function renderImgs(){ const el=document.getElementById('imgs'); if(!el) return; const cir=nomSel('dCir','dCirX');
- const fila=(k,lbl)=>{ const o=imgGet(k,cir), falta=k!=='logo'&&!cir;
-  return `<div class="imgrow"><div class="th">${o?`<img src="${o.src}" alt="">`:''}</div><span>${lbl}${k!=='logo'&&cir?`<i>${esc(cir)}</i>`:''}</span>
-   <button type="button" onclick="imgPick('${k}')"${falta?' disabled title="Elige primero el cirujano"':''}>${o?'Cambiar':'Cargar'}</button>
-   ${o?`<button type="button" onclick="imgQuitar('${k}')">Quitar</button>`:'<span></span>'}</div>` };
- el.innerHTML=`<div class="imgs-h">Firma, sello y logo <span>· se guardan solo en este navegador</span></div>${fila('firma','Firma')}${fila('sello','Sello')}${fila('logo','Logo · primera página')}
-  <input type="file" id="imgfile" accept="image/png,image/jpeg,image/webp" style="display:none">
-  <div class="imgnote" id="imgmsg">${cir?'':'Elige el cirujano para cargar su firma y su sello. '}No los cargues en computadoras compartidas.</div>`;
- const f=document.getElementById('imgfile'); f.onchange=()=>{ const file=f.files&&f.files[0]; if(file) imgLeer(file); f.value='' } }
-function imgPick(k){ imgPend=k; const f=document.getElementById('imgfile'); if(f) f.click() }
-function imgQuitar(k){ imgSet(k,nomSel('dCir','dCirX'),null); renderImgs() }
-function imgLeer(file){ const k=imgPend, cir=nomSel('dCir','dCirX'); if(!k) return;
- const msg=t=>{const m=document.getElementById('imgmsg'); if(m) m.textContent=t};
- const r=new FileReader();
- r.onload=()=>{ const im=new Image();
-  im.onload=()=>{ const max=k==='logo'?900:700, sc=Math.min(1,max/Math.max(im.width,im.height));
-   const w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc));
-   const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const cx=cv.getContext('2d');
-   const png=file.type==='image/png';
-   if(!png){cx.fillStyle='#fff';cx.fillRect(0,0,w,h)}
-   cx.drawImage(im,0,0,w,h);
-   const o={src:cv.toDataURL(png?'image/png':'image/jpeg',.9),w,h,fmt:png?'PNG':'JPEG'};
-   const ok=imgSet(k,cir,o); renderImgs(); if(!ok) msg('No hay espacio en este navegador para guardar la imagen.') };
-  im.onerror=()=>msg('No se pudo leer la imagen.'); im.src=r.result };
- r.onerror=()=>msg('No se pudo leer el archivo.');
- r.readAsDataURL(file) }
+/* firma, sello y logo retirados: se limpian copias que hubieran quedado guardadas */
+try{Object.keys(localStorage).filter(k=>k.indexOf('hvImg:')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}
 const SEGUROS=['Particular · sin seguro','Salud S.A.','Ecuasanitas','BMI','Humana','Confiamed','Cruz Blanca',
  'Latina Salud','Best Doctors','Inmedical','Plan Vital','Blue Card','Asisken','Bupa',
  'IESS','ISSFA','ISSPOL','MSP · Red Pública'];
@@ -887,12 +850,13 @@ function renderDoc(){
  const dxs=dxLista(), dxNom=d.dx||'', dx2Nom=d.dx2||'';
  el0.innerHTML=`<div class="form doc1">
   <label>Paciente<input type="text" id="dNom" value="${q(d.nom)}" placeholder="Apellidos y nombres"></label>
-  <label>Historia clínica<input type="text" id="dHcl" value="${q(d.hcl)}" placeholder="N.º de HCL"></label>
-  <label>Fecha del procedimiento<input type="date" id="dFec" value="${d.fec||hoy}"></label>
+  <div class="pair"><label>Historia clínica<input type="text" id="dHcl" value="${q(d.hcl)}" placeholder="N.º de HCL"></label>
+  <label>Fecha<input type="date" id="dFec" value="${d.fec||hoy}"></label></div>
   <label>Procedimiento<input type="text" id="dProc" value="${q(d.proc||proc)}" placeholder="Procedimiento realizado"></label>
   <label>Diagnóstico CIE-10<select id="dDx">${optDe(dxs,dxNom,'— elegir diagnóstico —')}</select></label>
   <label id="wDxX" style="display:${dxs.includes(dxNom)||!dxNom?'none':'flex'}">Código y diagnóstico<input type="text" id="dDxX" value="${dxs.includes(dxNom)?'':q(dxNom)}" placeholder="Ej.: I70.2 · Aterosclerosis de las arterias de los miembros"></label>
-  <label>Diagnóstico secundario<select id="dDx2">${optDe(dxs,dx2Nom,'— ninguno —')}</select></label>
+  <button type="button" class="linkbtn" id="dDx2Add" style="display:${dx2Nom?'none':'block'}">+ Diagnóstico secundario</button>
+  <label id="wDx2" style="display:${dx2Nom?'flex':'none'}">Diagnóstico secundario<select id="dDx2">${optDe(dxs,dx2Nom,'— ninguno —')}</select></label>
   <label id="wDx2X" style="display:${dxs.includes(dx2Nom)||!dx2Nom?'none':'flex'}">Código y diagnóstico secundario<input type="text" id="dDx2X" value="${dxs.includes(dx2Nom)?'':q(dx2Nom)}" placeholder="Código CIE-10 y descripción"></label>
   <label>Cirujano<select id="dCir">${optMed(cirNom,'— elegir médico —')}</select></label>
   <label id="wCirX" style="display:${MEDICOS.includes(cirNom)||!cirNom?'none':'flex'}">Nombre del cirujano<input type="text" id="dCirX" value="${MEDICOS.includes(cirNom)?'':q(cirNom)}" placeholder="Dr. / Dra."></label>
@@ -905,13 +869,11 @@ function renderDoc(){
   <label id="wSegX" style="display:${SEGUROS.includes(segNom)||!segNom?'none':'flex'}">Nombre de la aseguradora<input type="text" id="dSegX" value="${SEGUROS.includes(segNom)?'':q(segNom)}" placeholder="Aseguradora o plan"></label>
   <label>Observaciones<textarea id="dObs" placeholder="Opcional">${d.obs||''}</textarea></label>
  </div>
- <div class="imgs" id="imgs"></div>
  <div class="btnrow docbtn">
   <button class="pri" onclick="pdf('planilla',this)">PDF planilla de honorarios</button>
   <button onclick="pdf('codigos',this)">PDF solo códigos · preautorización</button>
   <button onclick="guardarCaso(this)">Guardar en el registro de casos</button>
- </div>
- <div class="rules docnote">La planilla lleva UVR, punto y valores. La hoja de preautorización sale sin punto quirúrgico ni UVR: solo códigos, descripciones y diagnóstico. Las dos llevan el bloque de firma y sello.</div>`;
+ </div>`;
  ['dNom','dHcl','dFec','dProc','dObs'].forEach(id=>{
   const el=document.getElementById(id); if(!el) return;
   el.oninput=()=>{window._doc=window._doc||{};window._doc[id.slice(1).toLowerCase()]=el.value};
@@ -925,8 +887,7 @@ function renderDoc(){
    window._doc=window._doc||{}; window._doc[key]=v;
    if(key==='cir'){ try{localStorage.setItem('hvCir',v)}catch(e){}
     const r=document.getElementById('dReg'), g=regOf(v);
-    if(r){ r.value=g; window._doc.reg=g }
-    renderImgs(); }
+    if(r){ r.value=g; window._doc.reg=g } }
    pintaEquipo();
    if(key==='seg') calc();
    if((key==='dx'||key==='dx2')&&tab==='pre') renderOut(); };
@@ -939,10 +900,11 @@ function renderDoc(){
  selOtro('dSeg','dSegX','wSegX','seg');
  selOtro('dDx','dDxX','wDxX','dx');
  selOtro('dDx2','dDx2X','wDx2X','dx2');
+ const ad2=document.getElementById('dDx2Add');
+ if(ad2) ad2.onclick=()=>{ad2.style.display='none'; const w=document.getElementById('wDx2'); if(w) w.style.display='flex'; const sl=document.getElementById('dDx2'); if(sl) sl.focus()};
  const rg=document.getElementById('dReg');
  if(rg) rg.oninput=()=>{window._doc=window._doc||{};window._doc.reg=rg.value;
   setReg(nomSel('dCir','dCirX'), rg.value.trim())};
- renderImgs();
  if(actId&&document.getElementById(actId)) document.getElementById(actId).focus();
 }
 function nomSel(a,b){const s=document.getElementById(a); if(!s) return '';
@@ -1049,9 +1011,6 @@ async function pdf(tipo,btn){
  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(110);
  doc.text('Angiología y Cirugía Vascular', M, 71);
  doc.setDrawColor(210); doc.line(M,80,W-M,80);
- const fit=(o,mw,mh)=>{const k=Math.min(mw/o.w,mh/o.h);return [o.w*k,o.h*k]};
- const logo=imgGet('logo'), firma=D.cir?imgGet('firma',D.cir):null, sello=D.cir?imgGet('sello',D.cir):null;
- if(logo){ try{ const [lw,lh]=fit(logo,132,44); doc.addImage(logo.src,logo.fmt||'PNG',W-M-lw,31+(44-lh)/2,lw,lh,'logo','FAST') }catch(e){} }
  doc.setTextColor(30); doc.setFontSize(10);
  const campos=[['Paciente',D.nom],['Historia clínica',D.hcl],['Fecha',fechaLarga(D.fec)],
   ['Procedimiento',D.proc]];
@@ -1113,15 +1072,14 @@ async function pdf(tipo,btn){
  if(D.obs){ doc.setFontSize(9); doc.setTextColor(60);
   const l=doc.splitTextToSize('Observaciones: '+D.obs, W-M*2); doc.text(l,M,y); y+=l.length*12+10; }
  const H=doc.internal.pageSize.getHeight();
- let fy = Math.max(y+(firma?96:46), H-120);
+ let fy = Math.max(y+46, H-120);
  if(fy>H-108){
-   doc.addPage(); fy=firma?170:120;
+   doc.addPage(); fy=120;
    doc.setFontSize(8.5); doc.setTextColor(130); doc.setFont('helvetica','normal');
    doc.text(`${D.nom||''}${D.hcl?' · HCL '+D.hcl:''}${D.fec?' · '+fechaLarga(D.fec):''} — continuación`, M, 52);
    doc.setDrawColor(225); doc.line(M,60,W-M,60);
  }
  doc.setDrawColor(150); doc.setLineWidth(.6); doc.line(M, fy, M+210, fy);
- if(firma){ try{ const [fw,fh]=fit(firma,200,62); doc.addImage(firma.src,firma.fmt||'PNG',M+4,fy-fh-3,fw,fh,'firma','FAST') }catch(e){} }
  let sy=fy+15;
  if(D.cir){ doc.setFontSize(9.5); doc.setTextColor(20); doc.setFont('helvetica','bold');
   doc.text(D.cir, M, sy); sy+=13;
@@ -1132,8 +1090,7 @@ async function pdf(tipo,btn){
  doc.text('Firma y sello de médico tratante', M, Math.max(sy+4, fy+30));
  doc.setDrawColor(205); doc.setLineWidth(.5);
  doc.roundedRect(W-M-144, fy-26, 144, 78, 4, 4);
- if(sello){ try{ const [sw,sh]=fit(sello,130,66); doc.addImage(sello.src,sello.fmt||'PNG',W-M-144+(144-sw)/2,fy-26+(78-sh)/2,sw,sh,'sello','FAST') }catch(e){} }
- else { doc.setTextColor(185); doc.setFontSize(7.5); doc.text('Sello', W-M-72, fy+16, {align:'center'}); }
+ doc.setTextColor(185); doc.setFontSize(7.5); doc.text('Sello', W-M-72, fy+16, {align:'center'});
  const nom=(D.nom||'paciente').replace(/[^\wáéíóúñÁÉÍÓÚÑ ]/g,'').trim().replace(/\s+/g,'-');
  entregarPDF(doc, `${tipo==='planilla'?'Honorarios':'Codigos'}-${nom}-${D.fec||''}.pdf`, btn);
  if(tipo==='planilla' && autoCas()) guardarCaso(null,true);

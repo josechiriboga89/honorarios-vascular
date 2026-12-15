@@ -30,15 +30,15 @@ llevan la etiqueta *solo 2018* o *solo 2014*, con su equivalente en la otra edic
 - **Reglas por aseguradora** (por ejemplo, Salud S.A.: un solo 37791 por intervención).
 - **Diagnóstico CIE-10** (OMS) por procedimiento, impreso en ambos PDF.
 - **Equipos propios** (láser, eco doppler) y neto estimado tras la retención del 10%.
-- **PDF** de la planilla de honorarios y de la hoja de preautorización, con firma, sello y logo opcionales.
+- **PDF** de la planilla de honorarios y de la hoja de preautorización, con espacio para firma y sello.
 - **Registro de casos** con estado (pendiente, facturado, cobrado, glosado) y tipo (Grupo / Privado),
   exportable a Excel con una hoja de resumen por médico, y copia de seguridad para pasar a otro equipo.
 
 ## Privacidad
 
 Todo se calcula en el navegador: ningún dato de pacientes sale del dispositivo ni se guarda en este
-repositorio. El registro de casos, la firma, el sello y el logo se guardan **solo en el navegador** de
-quien los carga. No conviene usarlos en computadoras compartidas. Si se borran los datos del navegador,
+repositorio. El registro de casos se guarda **solo en el navegador** de
+quien lo usa. No conviene usarlos en computadoras compartidas. Si se borran los datos del navegador,
 el registro se pierde: exporta una copia de seguridad de vez en cuando.
 
 La página pide a los buscadores que no la indexen, pero el enlace es público.
