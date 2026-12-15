@@ -183,12 +183,13 @@ table.plan td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:n
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .form label{display:flex;flex-direction:column;gap:5px;font-size:10.5px;color:var(--ink3);
 text-transform:uppercase;letter-spacing:.07em;font-weight:650}
-.form input,.form textarea{font-size:13.5px;color:var(--ink);text-transform:none;letter-spacing:0;
+.form input,.form textarea,.form select{font-size:13.5px;color:var(--ink);text-transform:none;letter-spacing:0;
 font-weight:400;width:100%}
 .form .wide{grid-column:1/-1}
 .form textarea{resize:vertical;min-height:52px;line-height:1.5}
 .form.doc1{grid-template-columns:1fr;gap:10px;padding:14px 17px 6px;margin-bottom:0}
-.form.doc1 input,.form.doc1 textarea{font-size:13px;padding:7px 9px}
+.form.doc1 input,.form.doc1 textarea,.form.doc1 select{font-size:13px;padding:7px 9px}
+.form.doc1 select{max-width:none}
 .form.doc1 textarea{min-height:46px}
 .btnrow.docbtn{padding:12px 17px 0;margin-bottom:0;flex-direction:column;gap:8px}
 .btnrow.docbtn button{width:100%;padding:9px 14px}
@@ -514,8 +515,7 @@ function calc(){
  renderOut();
 }
 function teamHTML(team){
- const q=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
- const nm=[q('dCir'), q('dAyu')];
+ const nm=[nomSel('dCir','dCirX'), nomSel('dAyu','dAyuX')];
  return team.map((t,i)=>`<div class="trow${i?'':' main'}"><span class="tname">${t[0]}${nm[i]?'<i>'+nm[i].replace(/</g,'&lt;')+'</i>':''}</span><span class="tpct">${pctF(t[1])}</span><span class="tval">${money(t[2])}</span></div>`).join('');
 }
 function pintaEquipo(){const b=document.getElementById('teamBox'); const C=window._calc;
@@ -587,15 +587,20 @@ function renderDoc(){
  const el0=document.getElementById('docbody'); if(!el0) return;
  const act=document.activeElement, actId=act?act.id:'';
  const q=v=>(v||'').replace(/"/g,'&quot;');
+ const cirNom=(d.cir!==undefined?d.cir:lastCir())||'';
+ const optMed=(sel,ph)=>`<option value="">${ph}</option>`+
+  MEDICOS.map(m=>`<option value="${q(m)}"${sel===m?' selected':''}>${m}</option>`).join('')+
+  `<option value="otro"${sel&&!MEDICOS.includes(sel)?' selected':''}>Otro…</option>`;
  el0.innerHTML=`<div class="form doc1">
   <label>Paciente<input type="text" id="dNom" value="${q(d.nom)}" placeholder="Apellidos y nombres"></label>
   <label>Historia clínica<input type="text" id="dHcl" value="${q(d.hcl)}" placeholder="N.º de HCL"></label>
   <label>Fecha del procedimiento<input type="date" id="dFec" value="${d.fec||hoy}"></label>
   <label>Procedimiento<input type="text" id="dProc" value="${q(d.proc||proc)}" placeholder="Procedimiento realizado"></label>
-  <label>Cirujano<input type="text" id="dCir" list="dlMed" value="${q(d.cir!==undefined?d.cir:lastCir())}" placeholder="Dr. / Dra. — quien factura y firma"></label>
-  <label>Registro profesional<input type="text" id="dReg" value="${q(d.reg!==undefined?d.reg:regOf(d.cir!==undefined?d.cir:lastCir()))}" placeholder="N.º de registro SENESCYT"></label>
-  <label>Co-cirujano / ayudante<input type="text" id="dAyu" list="dlMed" value="${q(d.ayu)}" placeholder="Opcional"></label>
-  <datalist id="dlMed">${MEDICOS.map(m=>'<option value="'+m+'">').join('')}</datalist>
+  <label>Cirujano<select id="dCir">${optMed(cirNom,'— elegir médico —')}</select></label>
+  <label id="wCirX" style="display:${MEDICOS.includes(cirNom)||!cirNom?'none':'flex'}">Nombre del cirujano<input type="text" id="dCirX" value="${MEDICOS.includes(cirNom)?'':q(cirNom)}" placeholder="Dr. / Dra."></label>
+  <label>Registro profesional<input type="text" id="dReg" value="${q(d.reg!==undefined?d.reg:regOf(cirNom))}" placeholder="N.º de registro SENESCYT"></label>
+  <label>Co-cirujano / ayudante<select id="dAyu">${optMed(d.ayu||'','— ninguno —')}</select></label>
+  <label id="wAyuX" style="display:${MEDICOS.includes(d.ayu||'')||!d.ayu?'none':'flex'}">Nombre del co-cirujano o ayudante<input type="text" id="dAyuX" value="${MEDICOS.includes(d.ayu||'')?'':q(d.ayu)}" placeholder="Dr. / Dra."></label>
   <label>Institución<input type="text" id="dIns" value="${q(d.ins!==undefined?d.ins:CENTROS[+$('#centro').value][0])}"></label>
   <label>Aseguradora<input type="text" id="dSeg" value="${q(d.seg)}" placeholder="Opcional"></label>
   <label>Observaciones<textarea id="dObs" placeholder="Opcional">${d.obs||''}</textarea></label>
@@ -605,25 +610,42 @@ function renderDoc(){
   <button onclick="pdf('codigos',this)">PDF solo códigos · preautorización</button>
  </div>
  <div class="rules docnote">La planilla lleva UVR, punto y valores. La hoja de preautorización sale sin punto quirúrgico ni UVR: solo códigos y descripciones. Las dos llevan el bloque de firma y el espacio del sello.</div>`;
- ['dNom','dHcl','dFec','dProc','dIns','dSeg','dObs','dCir','dReg','dAyu'].forEach(id=>{
+ ['dNom','dHcl','dFec','dProc','dIns','dSeg','dObs'].forEach(id=>{
   const el=document.getElementById(id); if(!el) return;
-  el.oninput=()=>{window._doc=window._doc||{};window._doc[id.slice(1).toLowerCase()]=el.value;
-   if(id==='dCir'){ const r=document.getElementById('dReg'), v=el.value.trim();
-    try{localStorage.setItem('hvCir',v)}catch(e){}
-    const g=regOf(v); if(r && (!r.value.trim() || g)){ r.value=g; window._doc.reg=g } }
-   if(id==='dReg'){ const c=document.getElementById('dCir'); setReg(c?c.value:'', el.value.trim()) }
-   if(id==='dCir'||id==='dAyu') pintaEquipo();
-  };
+  el.oninput=()=>{window._doc=window._doc||{};window._doc[id.slice(1).toLowerCase()]=el.value};
  });
+ const equipo=(selId,inpId,wrapId,key)=>{
+  const sel=document.getElementById(selId), inp=document.getElementById(inpId), wr=document.getElementById(wrapId);
+  if(!sel) return;
+  const aplica=()=>{ const otro=sel.value==='otro';
+   if(wr) wr.style.display=otro?'flex':'none';
+   const v=otro?(inp?inp.value.trim():''):sel.value;
+   window._doc=window._doc||{}; window._doc[key]=v;
+   if(key==='cir'){ try{localStorage.setItem('hvCir',v)}catch(e){}
+    const r=document.getElementById('dReg'), g=regOf(v);
+    if(r){ r.value=g; window._doc.reg=g } }
+   pintaEquipo(); };
+  sel.onchange=()=>{ aplica(); if(sel.value==='otro'&&inp) inp.focus() };
+  if(inp) inp.oninput=aplica;
+ };
+ equipo('dCir','dCirX','wCirX','cir');
+ equipo('dAyu','dAyuX','wAyuX','ayu');
+ const rg=document.getElementById('dReg');
+ if(rg) rg.oninput=()=>{window._doc=window._doc||{};window._doc.reg=rg.value;
+  setReg(nomSel('dCir','dCirX'), rg.value.trim())};
  if(actId&&document.getElementById(actId)) document.getElementById(actId).focus();
 }
+function nomSel(a,b){const s=document.getElementById(a); if(!s) return '';
+ return (s.value==='otro' ? ((document.getElementById(b)||{}).value||'') : s.value).trim();}
 function docData(){
  const g=id=>{const e=document.getElementById(id);return e?e.value:''};
  const d=window._doc||{};
  return {nom:g('dNom')||d.nom||'', hcl:g('dHcl')||d.hcl||'', fec:g('dFec')||d.fec||'',
   proc:g('dProc')||d.proc||(loaded.length?loaded.map(p=>shortName(p.n)).join(' + '):''),
   ins:g('dIns')||d.ins||'', seg:g('dSeg')||d.seg||'', obs:g('dObs')||d.obs||'',
-  cir:(g('dCir')||d.cir||'').trim(), reg:(g('dReg')||d.reg||'').trim(), ayu:(g('dAyu')||d.ayu||'').trim()};
+  cir:document.getElementById('dCir')?nomSel('dCir','dCirX'):((d.cir||'').trim()),
+  reg:(g('dReg')||d.reg||'').trim(),
+  ayu:document.getElementById('dAyu')?nomSel('dAyu','dAyuX'):((d.ayu||'').trim())};
 }
 function fechaLarga(iso){ if(!iso) return '';
  const [y,m,dd]=iso.split('-'); const ms=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
