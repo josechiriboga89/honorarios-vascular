@@ -143,6 +143,7 @@ font-size:12.5px;background:#fbfcfc}
 .trow+.trow{border-top:1px solid var(--line2)}
 .trow.main{background:#f7faf9}
 .tname{color:var(--ink2);font-weight:550}
+.tname i{display:block;font-style:normal;font-size:10.5px;color:var(--ink3);font-weight:450;margin-top:2px;letter-spacing:.01em}
 .trow.main .tname{color:var(--ink);font-weight:650}
 .tpct{font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(13,90,82,.09);
 padding:2.5px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
@@ -334,6 +335,12 @@ const CENTROS=[["HDLV · Hospital de los Valles",51],["Hospital Axxis",51],["SIM
 let cur=null, loaded=[], items=[], tab='plan', openG={};
 const $=s=>document.querySelector(s);
 const money=n=>'$'+n.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MEDICOS=['Dr. José Ignacio Chiriboga','Dr. Nicolás di Donato','Dr. Pablo Terán'];
+const REGDEF={'Dr. José Ignacio Chiriboga':'7244223577'};
+function regMap(){try{return JSON.parse(localStorage.getItem('hvReg')||'{}')}catch(e){return{}}}
+function regOf(n){n=(n||'').trim();if(!n)return'';const m=regMap();return m[n]!==undefined?m[n]:(REGDEF[n]||'')}
+function setReg(n,v){n=(n||'').trim();if(!n)return;try{const m=regMap();m[n]=v;localStorage.setItem('hvReg',JSON.stringify(m))}catch(e){}}
+function lastCir(){try{return localStorage.getItem('hvCir')||''}catch(e){return''}}
 const pctF=n=>(n%1?String(n).replace('.',','):n)+'%';
 const uvrF=n=>n.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -498,7 +505,7 @@ function calc(){
  <div class="sumrow sub"><span>${uvrF(uvrTot)} UVR × ${money(pq)}${modPct?' · base '+money(brutoBase):''}</span><span></span></div>`;
  if(modPct) h+=`<div class="sumrow sub"><span>Modificadores aplicados: ${(100+modPct)+'%'}${ce.checked?' · emergencia 15%':''}${cm.checked?' · alta complejidad 5%':''}</span><span></span></div>`;
  if(elegible && !cm.checked) h+=`<div class="sumrow sub" style="color:var(--warn)">Este procedimiento supera las 21 UVR: califica para el modificador de alta complejidad.</div>`;
- h+=`<div class="team">`+team.map((t,i)=>`<div class="trow${i?'':' main'}"><span class="tname">${t[0]}</span><span class="tpct">${pctF(t[1])}</span><span class="tval">${money(t[2])}</span></div>`).join('')+`</div>`;
+ h+=`<div class="team" id="teamBox">`+teamHTML(team)+`</div>`;
  h+=`<div class="sumrow total"><span>Total honorarios</span><span>${money(totalPro)}</span></div>`;
  if(nota) h+=`<div class="sumrow sub" style="padding-top:8px">${nota}</div>`;
  $('#sum').innerHTML=h;
@@ -506,6 +513,13 @@ function calc(){
   emer:ce.checked,comp:cm.checked};
  renderOut();
 }
+function teamHTML(team){
+ const q=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+ const nm=[q('dCir'), q('dAyu')];
+ return team.map((t,i)=>`<div class="trow${i?'':' main'}"><span class="tname">${t[0]}${nm[i]?'<i>'+nm[i].replace(/</g,'&lt;')+'</i>':''}</span><span class="tpct">${pctF(t[1])}</span><span class="tval">${money(t[2])}</span></div>`).join('');
+}
+function pintaEquipo(){const b=document.getElementById('teamBox'); const C=window._calc;
+ if(b&&C&&C.team) b.innerHTML=teamHTML(C.team);}
 function renderOut(){
  if(!cur){$('#out').innerHTML='<div class="empty">Elige un procedimiento o usa el buscador de códigos.</div>';return}
  const C=window._calc, act=C.act, agg={};
@@ -578,6 +592,10 @@ function renderDoc(){
   <label>Historia clínica<input type="text" id="dHcl" value="${q(d.hcl)}" placeholder="N.º de HCL"></label>
   <label>Fecha del procedimiento<input type="date" id="dFec" value="${d.fec||hoy}"></label>
   <label>Procedimiento<input type="text" id="dProc" value="${q(d.proc||proc)}" placeholder="Procedimiento realizado"></label>
+  <label>Cirujano<input type="text" id="dCir" list="dlMed" value="${q(d.cir!==undefined?d.cir:lastCir())}" placeholder="Dr. / Dra. — quien factura y firma"></label>
+  <label>Registro profesional<input type="text" id="dReg" value="${q(d.reg!==undefined?d.reg:regOf(d.cir!==undefined?d.cir:lastCir()))}" placeholder="N.º de registro SENESCYT"></label>
+  <label>Co-cirujano / ayudante<input type="text" id="dAyu" list="dlMed" value="${q(d.ayu)}" placeholder="Opcional"></label>
+  <datalist id="dlMed">${MEDICOS.map(m=>'<option value="'+m+'">').join('')}</datalist>
   <label>Institución<input type="text" id="dIns" value="${q(d.ins!==undefined?d.ins:CENTROS[+$('#centro').value][0])}"></label>
   <label>Aseguradora<input type="text" id="dSeg" value="${q(d.seg)}" placeholder="Opcional"></label>
   <label>Observaciones<textarea id="dObs" placeholder="Opcional">${d.obs||''}</textarea></label>
@@ -587,9 +605,15 @@ function renderDoc(){
   <button onclick="pdf('codigos',this)">PDF solo códigos · preautorización</button>
  </div>
  <div class="rules docnote">La planilla lleva UVR, punto y valores. La hoja de preautorización sale sin punto quirúrgico ni UVR: solo códigos y descripciones. Las dos llevan el bloque de firma y el espacio del sello.</div>`;
- ['dNom','dHcl','dFec','dProc','dIns','dSeg','dObs'].forEach(id=>{
-  const el=document.getElementById(id);
-  el.oninput=()=>{window._doc=window._doc||{};window._doc[id.slice(1).toLowerCase()]=el.value};
+ ['dNom','dHcl','dFec','dProc','dIns','dSeg','dObs','dCir','dReg','dAyu'].forEach(id=>{
+  const el=document.getElementById(id); if(!el) return;
+  el.oninput=()=>{window._doc=window._doc||{};window._doc[id.slice(1).toLowerCase()]=el.value;
+   if(id==='dCir'){ const r=document.getElementById('dReg'), v=el.value.trim();
+    try{localStorage.setItem('hvCir',v)}catch(e){}
+    const g=regOf(v); if(r && (!r.value.trim() || g)){ r.value=g; window._doc.reg=g } }
+   if(id==='dReg'){ const c=document.getElementById('dCir'); setReg(c?c.value:'', el.value.trim()) }
+   if(id==='dCir'||id==='dAyu') pintaEquipo();
+  };
  });
  if(actId&&document.getElementById(actId)) document.getElementById(actId).focus();
 }
@@ -598,7 +622,8 @@ function docData(){
  const d=window._doc||{};
  return {nom:g('dNom')||d.nom||'', hcl:g('dHcl')||d.hcl||'', fec:g('dFec')||d.fec||'',
   proc:g('dProc')||d.proc||(loaded.length?loaded.map(p=>shortName(p.n)).join(' + '):''),
-  ins:g('dIns')||d.ins||'', seg:g('dSeg')||d.seg||'', obs:g('dObs')||d.obs||''};
+  ins:g('dIns')||d.ins||'', seg:g('dSeg')||d.seg||'', obs:g('dObs')||d.obs||'',
+  cir:(g('dCir')||d.cir||'').trim(), reg:(g('dReg')||d.reg||'').trim(), ayu:(g('dAyu')||d.ayu||'').trim()};
 }
 function fechaLarga(iso){ if(!iso) return '';
  const [y,m,dd]=iso.split('-'); const ms=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -720,7 +745,10 @@ async function pdf(tipo,btn){
   if(C.emer) fila('Modificador de emergencia · 15%', money(C.brutoBase*0.15));
   if(C.comp) fila('Modificador de alta complejidad · 5%', money(C.brutoBase*0.05));
   fila('Honorario quirúrgico', money(C.bruto), true);
-  (C.team||[]).forEach(t=>fila(t[0]+' · '+pctF(t[1]), money(t[2])));
+  (C.team||[]).forEach((t,i)=>{const who=i===0?D.cir:D.ayu;
+   fila(t[0]+' · '+pctF(t[1]), money(t[2]));
+   if(who){ doc.setFont('helvetica','normal'); doc.setFontSize(7.6); doc.setTextColor(120);
+    doc.text(who, W-M-200, yy-4); yy+=8; doc.setFontSize(9.2); doc.setTextColor(20); }});
   yy+=2; doc.setDrawColor(15,94,85); doc.setLineWidth(.8); doc.line(W-M-200,yy-10,W-M,yy-10);
   fila('Total honorarios', money(C.totalPro), true);
   doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(120);
@@ -747,13 +775,14 @@ async function pdf(tipo,btn){
    doc.setDrawColor(225); doc.line(M,60,W-M,60);
  }
  doc.setDrawColor(150); doc.setLineWidth(.6); doc.line(M, fy, M+210, fy);
- doc.setFontSize(9.5); doc.setTextColor(20); doc.setFont('helvetica','bold');
- doc.text('Dr. José Ignacio Chiriboga', M, fy+15);
- doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(90);
- doc.text('Angiología y Cirugía Vascular', M, fy+28);
- doc.text('Registro SENESCYT: 7244223577', M, fy+40);
- doc.setTextColor(150); doc.setFontSize(8);
- doc.text('Firma y sello de médico tratante', M, fy+56);
+ let sy=fy+15;
+ if(D.cir){ doc.setFontSize(9.5); doc.setTextColor(20); doc.setFont('helvetica','bold');
+  doc.text(D.cir, M, sy); sy+=13;
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(90);
+  doc.text('Angiología y Cirugía Vascular', M, sy); sy+=12;
+  if(D.reg){ doc.text(/^[\d.\-\s]+$/.test(D.reg)?'Registro SENESCYT: '+D.reg:D.reg, M, sy); sy+=12; } }
+ doc.setFont('helvetica','normal'); doc.setTextColor(150); doc.setFontSize(8);
+ doc.text('Firma y sello de médico tratante', M, Math.max(sy+4, fy+30));
  doc.setDrawColor(205); doc.setLineWidth(.5);
  doc.roundedRect(W-M-144, fy-26, 144, 78, 4, 4);
  doc.setTextColor(185); doc.setFontSize(7.5);
