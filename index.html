@@ -107,6 +107,7 @@ main{max-width:1520px;margin:0 auto;display:grid;grid-template-columns:268px min
 .bempty{font-size:13px;color:var(--muted);padding:8px 2px}
 .sinrev{font-size:11px;color:var(--ochre);background:var(--ochre-soft);padding:1px 7px;border-radius:999px}
 .lmini{display:none}
+.vacio-ini{padding:120px 34px;text-align:center;font-size:14px;color:var(--faint)}
 .dash-btn{margin-left:auto;flex:none;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;
  border-radius:8px;border:1px solid transparent;background:none;color:var(--muted)}
 .dash-btn:hover{background:rgba(255,255,255,.65);border-color:var(--rule2);color:var(--accent)}
@@ -370,6 +371,7 @@ footer p{max-width:90ch}
  #colC{min-height:0;box-shadow:0 0 0 1px var(--rule)}
  #colR{padding:22px 16px 30px}
  body.listmin #buspanel{display:none}
+ body.nopack #colC{display:none}
  #dash{padding:18px 0 40px}
  .dash-top{padding:0 16px}
  .dash-paper{padding:22px 18px 26px}
@@ -717,11 +719,7 @@ function plegarLista(){ if(window.innerWidth>1280) return; document.body.classLi
   m.querySelector('button').onclick=()=>{document.body.classList.remove('listmin'); const q=document.getElementById('q'); if(q) q.focus()} } }
 function renderInicio(){
  const sh=document.getElementById('sheet'); if(!sh||cur) return;
- const u=usos(), ids=Object.keys(u).filter(id=>PACKS.some(p=>p.id===id)).sort((a,b)=>u[b]-u[a]).slice(0,6);
- FRECUENTES.forEach(id=>{ if(ids.length<6&&!ids.includes(id)&&PACKS.some(p=>p.id===id)) ids.push(id) });
- const ps=ids.map(id=>PACKS.find(p=>p.id===id));
- sh.innerHTML=`<div class="inicio"><div class="toc">${ps.map(p=>`<button type="button" class="chipi" data-id="${p.id}"><b>${esc(p.n.split(' — ')[0])}</b><span>${esc(p.g)}</span></button>`).join('')}</div></div>`;
- sh.querySelectorAll('.chipi').forEach(b=>b.onclick=()=>openPack(b.dataset.id));
+ sh.innerHTML=`<div class="vacio-ini">Elige un procedimiento en el índice.</div>`;
 }
 function irRegistro(){ location.hash='registro' }
 function salirRegistro(){ if(location.hash){ location.hash='' } else aplicarVista() }
