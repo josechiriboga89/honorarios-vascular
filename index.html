@@ -291,7 +291,6 @@ footer{max-width:1460px;margin:0 auto;padding:6px 26px 44px;font-size:11.5px;col
      <select id="rep">
       <option value="30" selected>Cirujano 100% + ayudante 30%</option>
       <option value="msp">Cirujano 100% + ayudante 20% · norma MSP</option>
-      <option value="reparto">Reparto interno · cirujano 75% / ayudante 25%</option>
       <option value="150">Cirujano 100% + co-cirujano 50%</option>
       <option value="125">Mod. 62 · 62,5% cada cirujano</option>
       <option value="solo">Solo el cirujano · 100%</option>
@@ -494,9 +493,6 @@ function calc(){
  else if(ay==='msp'){ a1=bruto*0.20; totalPro=bruto+a1;
   team=[['Cirujano',100,cir],['Ayudante',20,a1]];
   nota='Norma MSP: el primer ayudante factura el 20% adicional al honorario del cirujano.'; }
- else if(ay==='reparto'){ cir=bruto*0.75; a1=bruto*0.25; totalPro=bruto;
-  team=[['Cirujano',75,cir],['Ayudante',25,a1]];
-  nota='Reparto interno: el ayudante sale del mismo rubro, el total facturado no cambia.'; }
  else { team=[['Cirujano',100,cir]]; }
  let h=`<div class="sumrow"><span>Honorario quirúrgico</span><span>${money(bruto)}</span></div>
  <div class="sumrow sub"><span>${uvrF(uvrTot)} UVR × ${money(pq)}${modPct?' · base '+money(brutoBase):''}</span><span></span></div>`;
