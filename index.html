@@ -236,7 +236,7 @@ color:#fff;border-radius:9px;padding:7px 14px;cursor:pointer;text-decoration:non
 @media(max-width:680px){.ov{padding:12px}.ovbar{padding-bottom:9px}.ovbar span{display:none}.ovbtn{flex:1;text-align:center}}
 footer{max-width:1460px;margin:0 auto;padding:6px 26px 44px;font-size:11.5px;color:var(--ink4);line-height:1.65}
 
-@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr)}.plist{max-height:none}.blist{max-height:36vh}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.plist{max-height:none}.blist{max-height:36vh}}
 @media(max-width:680px){
  header{padding:12px 16px}.hwrap{gap:10px}h1{font-size:14.5px;width:100%}
  h1 span{display:none}
@@ -259,13 +259,83 @@ footer{max-width:1460px;margin:0 auto;padding:6px 26px 44px;font-size:11.5px;col
  .form{grid-template-columns:1fr}
 }
 
+/* ---- columnas laterales fijas en pantalla grande ---- */
+@media(min-width:1281px){
+ #colL,#colR{position:sticky;top:88px;max-height:calc(100vh - 104px);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;padding:1px 4px 14px;margin:-1px -4px 0}
+}
+/* ---- portátil y tablet: hoja + honorarios; la lista arriba, plegable ---- */
+@media(min-width:861px) and (max-width:1280px){
+ main{grid-template-columns:minmax(0,1fr) 318px;gap:20px;padding:20px}
+ #colL{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+ #buspanel{margin-top:0!important}
+ #colC{grid-column:1;grid-row:2}
+ #colR{grid-column:2;grid-row:1 / span 2;align-self:start;position:sticky;top:80px;max-height:calc(100vh - 96px);
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1px 4px 14px;margin:-1px -4px 0}
+ h1 span{display:none}
+ header{padding:13px 20px}
+}
+/* lista de procedimientos plegada tras elegir uno (pantallas medianas y pequeñas) */
+.lmini{display:none}
+@media(max-width:1280px){
+ body.listmin #lpanel .search,body.listmin #plist{display:none}
+ body.listmin .lmini{display:flex;align-items:center;gap:10px;padding:12px 13px 13px}
+ .lmini span{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .lmini button{flex:none;font-size:12px;padding:6px 12px}
+}
+@media(max-width:860px){
+ body.listmin #lpanel .panel-h,body.listmin #buspanel{display:none}
+ body.listmin .lmini{padding:11px 13px}
+}
+@media(max-width:680px){.sheet-top{flex-direction:column;gap:10px}button.vt{margin-top:0}}
+/* ---- hoja: solo códigos marcados ---- */
+.secn{float:right;font-weight:600;letter-spacing:.04em;color:var(--ink4)}
+button.more{display:block;width:calc(100% - 44px);margin:6px 22px 12px;padding:8px 12px;font-size:12px;font-weight:600;
+ color:var(--accent);background:#fbfcfc;border:1px dashed var(--accent-line);border-radius:9px;text-align:center}
+button.more:hover{background:var(--accent-soft);border-style:solid}
+.sheet-top{display:flex;align-items:flex-start;gap:14px}
+.sheet-top>div{flex:1;min-width:0}
+button.vt{flex:none;font-size:11.5px;padding:6px 11px;margin-top:2px;color:var(--ink2)}
+/* ---- avisos plegados ---- */
+details.avisos{margin:14px 22px 2px;border:1px solid var(--warn-line);background:var(--warn-soft);border-radius:10px}
+details.avisos.info{border-color:var(--accent-line);background:var(--accent-soft)}
+details.avisos summary{list-style:none;cursor:pointer;padding:9px 13px;font-size:12.5px;font-weight:600;color:var(--warn);
+ display:flex;align-items:center;gap:9px}
+details.avisos.info summary{color:var(--accent2)}
+details.avisos summary::-webkit-details-marker{display:none}
+details.avisos summary i{margin-left:auto;font-style:normal;font-weight:500;font-size:11.5px;opacity:.75}
+details.avisos[open] summary i{visibility:hidden}
+details.avisos .note{margin:0 10px 10px;background:#fff}
+/* ---- honorarios: segundo bloque ---- */
+#sum2:not(:empty){border-top:1px solid var(--line2);padding-top:12px}
+#sum2 .sumrow.sub{font-size:11.2px}
+.eqtog{background:none;border:0;box-shadow:none;padding:9px 0 0;font-size:12px;font-weight:600;color:var(--accent);text-align:left;cursor:pointer}
+.eqtog:hover{background:none;color:var(--accent2)}
+/* ---- pantalla de inicio ---- */
+.inicio{padding:34px 34px 30px}
+.ini-h{font-size:19px;font-weight:650;letter-spacing:-.02em}
+.ini-sub{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:20px 0 10px}
+.chips-ini{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.chipi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border-radius:12px;
+ border:1px solid var(--line);background:#fff;box-shadow:var(--sh);cursor:pointer;transition:all .13s}
+.chipi:hover{border-color:var(--accent-line);background:var(--accent-soft)}
+.chipi b{font-size:13.5px;font-weight:650;color:var(--ink);letter-spacing:-.01em}
+.chipi span{font-size:11px;color:var(--ink3)}
+.recent{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.recent div{display:flex;align-items:center;gap:12px;padding:10px 14px;font-size:12.8px;color:var(--ink2)}
+.recent div+div{border-top:1px solid var(--line2)}
+.recent b{color:var(--ink);font-weight:600}
+.recent span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent button{flex:none;font-size:11.5px;padding:5px 11px}
+.ini-tip{font-size:12px;color:var(--ink3);margin-top:22px}
+@media(max-width:680px){.inicio{padding:24px 18px}.chips-ini{grid-template-columns:1fr 1fr}}
 /* en el teléfono la cabecera no queda fija: el total vive en la barra inferior */
 @media(max-width:680px){header{position:static}}
 .panel{scroll-margin-top:84px}
 @media(max-width:680px){.panel{scroll-margin-top:12px}}
 /* barra fija con el total en pantallas estrechas */
 .mbar{display:none}
-@media(max-width:1180px){
+@media(max-width:860px){
  .mbar.on{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:12px;align-items:center;
   padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);
@@ -338,9 +408,10 @@ label.btnf:hover{border-color:var(--accent-line);color:var(--accent);background:
 </header>
 
 <main>
- <div>
-  <div class="panel">
+ <div id="colL">
+  <div class="panel" id="lpanel">
    <div class="panel-h">Procedimiento</div>
+   <div class="lmini" id="lmini"></div>
    <div class="search"><input type="text" id="q" placeholder="EVAR, FEVAR, bypass, fístula, várices…" autocomplete="off"></div>
    <div class="plist" id="plist"></div>
   </div>
@@ -350,8 +421,8 @@ label.btnf:hover{border-color:var(--accent-line);color:var(--accent);background:
    <div id="bout"></div>
   </div>
  </div>
- <div>
-  <div class="panel" id="sheet"><div class="empty">Elige un procedimiento para armar la hoja de cobro.</div></div>
+ <div id="colC">
+  <div class="panel" id="sheet"></div>
   <div class="panel" id="outpanel" style="margin-top:22px">
    <div class="tabs">
     <div class="tab on" data-t="plan">Planilla</div>
@@ -363,7 +434,7 @@ label.btnf:hover{border-color:var(--accent-line);color:var(--accent);background:
    <div class="out" id="out"></div>
   </div>
  </div>
- <div>
+ <div id="colR">
   <div class="panel sum">
    <div class="panel-h">Honorarios</div>
    <div id="sum"><div class="sumrow sub">Sin códigos seleccionados</div></div>
@@ -388,6 +459,7 @@ label.btnf:hover{border-color:var(--accent-line);color:var(--accent);background:
      <input type="checkbox" id="mCom" style="width:16px;height:16px;accent-color:var(--accent)"></label>
     <div class="eqbox" id="eqbox"></div>
    </div>
+   <div id="sum2"></div>
   </div>
   <div class="panel" id="docpanel" style="margin-top:22px">
    <div class="panel-h">Documento</div>
@@ -537,6 +609,8 @@ let EQ=(()=>{let st={};try{st=JSON.parse(localStorage.getItem('hvEq')||'{}')}cat
 function saveEq(){try{const st={};EQ.forEach(e=>st[e.id]={n:e.libre?e.n:'',v:e.v});localStorage.setItem('hvEq',JSON.stringify(st))}catch(e){}}
 function renderEq(){ const b=document.getElementById('eqbox'); if(!b) return;
  const q=v=>(v||'').replace(/"/g,'&quot;');
+ if(!eqOpen&&!EQ.some(e=>e.on)){ b.innerHTML=`<button type="button" class="eqtog" id="eqTog">+ Equipos propios</button>`;
+  document.getElementById('eqTog').onclick=()=>{eqOpen=true;renderEq()}; return }
  b.innerHTML=`<div class="eqh">Equipos propios</div>`+EQ.map((e,i)=>`<label class="eq"><input type="checkbox" class="eqc" data-i="${i}"${e.on?' checked':''} style="width:16px;height:16px">${e.libre?`<input type="text" class="eqn" data-i="${i}" value="${q(e.n)}" placeholder="Otro equipo">`:`<span>${e.n}</span>`}<input type="number" min="0" step="1" class="eqv" data-i="${i}" value="${e.v||''}" placeholder="USD"></label>`).join('');
  b.querySelectorAll('.eqc').forEach(el=>el.onchange=()=>{EQ[+el.dataset.i].on=el.checked;calc()});
  b.querySelectorAll('.eqv').forEach(el=>el.oninput=()=>{const e=EQ[+el.dataset.i]; e.v=Math.max(0,+el.value||0);
@@ -589,10 +663,11 @@ function openPack(id){
  const p=PACKS.find(x=>x.id===id); if(!p) return;
  openG[p.g]=true;
  loaded=[p]; cur=p; items=mapItems(p,0);
- EQ.forEach(e=>e.on=false); renderEq();
+ verTodo=false; secOpen.clear(); avOpen=false; contarUso(id); plegarLista();
+ EQ.forEach(e=>e.on=false); eqOpen=false; renderEq();
  if(window._doc){ delete window._doc.dx; delete window._doc.dx2; }
  renderList($('#q').value); renderSheet(); calc(); renderDoc();
- if(window.innerWidth<1100) $('#sheet').scrollIntoView({behavior:'smooth',block:'start'});
+ if(window.innerWidth<=860) $('#sheet').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function addPack(id){
  const p=PACKS.find(x=>x.id===id); if(!p) return;
@@ -600,10 +675,11 @@ function addPack(id){
  if(loaded.some(x=>x.id===id)) return;
  openG[p.g]=true; loaded.push(p); cur=loaded[0];
  items=items.concat(mapItems(p,loaded.length-1));
+ contarUso(id); plegarLista();
  renderList($('#q').value); renderSheet(); calc(); renderDoc();
 }
 function removePack(k){
- k=+k; if(loaded.length<2){loaded=[];cur=null;items=[];$('#sheet').innerHTML='<div class="empty">Elige un procedimiento para armar la hoja de cobro.</div>';renderList($('#q').value);calc();return}
+ k=+k; if(loaded.length<2){loaded=[];cur=null;items=[];document.body.classList.remove('listmin');renderInicio();renderList($('#q').value);calc();return}
  loaded.splice(k,1);
  items=items.filter(i=>i.pk!==k).map(i=>({...i, pk:(i.pk>k?i.pk-1:i.pk)}));
  cur=loaded[0];
@@ -611,20 +687,48 @@ function removePack(k){
 }
 function uvrOf(it){ if(it.uvr!==null&&it.uvr!==undefined) return +it.uvr; return it.d?it.d.u:0 }
 
+let verTodo=false, avOpen=false, eqOpen=false; const secOpen=new Set();
+const FRECUENTES=['varices-laser','evar-bifurcada','port','fav-nativa','escleroterapia','bypass-fempop'];
+function usos(){try{return JSON.parse(localStorage.getItem('hvUso')||'{}')}catch(e){return{}}}
+function contarUso(id){try{const u=usos();u[id]=(u[id]||0)+1;localStorage.setItem('hvUso',JSON.stringify(u))}catch(e){}}
+function plegarLista(){ if(window.innerWidth>1280) return; document.body.classList.add('listmin');
+ const m=document.getElementById('lmini');
+ if(m){ m.innerHTML=`<span>${esc(loaded.map(p=>shortName(p.n)).join(' + '))}</span><button type="button">Cambiar</button>`;
+  m.querySelector('button').onclick=()=>{document.body.classList.remove('listmin'); const q=document.getElementById('q'); if(q) q.focus()} } }
+function renderInicio(){
+ const sh=document.getElementById('sheet'); if(!sh||cur) return;
+ const u=usos(), ids=Object.keys(u).filter(id=>PACKS.some(p=>p.id===id)).sort((a,b)=>u[b]-u[a]).slice(0,6);
+ FRECUENTES.forEach(id=>{ if(ids.length<6&&!ids.includes(id)&&PACKS.some(p=>p.id===id)) ids.push(id) });
+ const ps=ids.map(id=>PACKS.find(p=>p.id===id));
+ const rec=casos().slice().sort((a,b)=>(b.editado||b.creado||'').localeCompare(a.editado||a.creado||'')).slice(0,3);
+ sh.innerHTML=`<div class="inicio"><div class="ini-h">¿Qué procedimiento vas a facturar?</div>
+  <div class="ini-sub">${Object.keys(u).length?'Los que más usas':'Para empezar'}</div>
+  <div class="chips-ini">${ps.map(p=>`<button type="button" class="chipi" data-id="${p.id}"><b>${esc(p.n.split(' — ')[0])}</b><span>${esc(p.g)}</span></button>`).join('')}</div>
+  ${rec.length?`<div class="ini-sub">Casos recientes</div><div class="recent">${rec.map(c=>`<div><span><b>${esc(c.paciente)}</b> · ${esc(c.procedimiento||'')} · ${fechaCorta(c.fecha)}</span><button type="button" data-caso="${c.id}">Abrir</button></div>`).join('')}</div>`:''}
+  <div class="ini-tip">O búscalo en la lista de procedimientos por nombre, alias o código.</div></div>`;
+ sh.querySelectorAll('.chipi').forEach(b=>b.onclick=()=>openPack(b.dataset.id));
+ sh.querySelectorAll('[data-caso]').forEach(b=>b.onclick=()=>abrirCaso(b.dataset.caso));
+}
 function renderSheet(){
  const multi=loaded.length>1;
- let h=`<div class="sheet-h"><div class="g">${multi?'Procedimientos combinados':cur.g}</div><h2>${multi?loaded.map(p=>shortName(p.n)).join(' + '):cur.n}</h2>`;
+ const nAct=items.filter(i=>i.on).length;
+ let h=`<div class="sheet-h"><div class="sheet-top"><div><div class="g">${multi?'Procedimientos combinados':cur.g}</div><h2>${multi?loaded.map(p=>shortName(p.n)).join(' + '):cur.n}</h2></div>
+  <button type="button" class="vt" id="vtBtn">${verTodo?'Solo los marcados':'Ver los '+items.length+' códigos'}</button></div>`;
  if(multi) h+=`<div class="chips">${loaded.map((p,k)=>`<span class="chip"><b>${shortName(p.n)}</b><span class="x" data-rm="${k}" title="Quitar">×</span></span>`).join('')}</div>`;
  h+=`</div>`;
+ let av='', nav=0, warn=false;
  loaded.forEach(p=>{
-  if(p.nota) h+=`<div class="note">${multi?'<b>'+shortName(p.n)+'.</b> ':''}${p.nota}</div>`;
-  (p.avisos||[]).forEach(a=>h+=`<div class="note info">${multi?'<b>'+shortName(p.n)+'.</b> ':''}${a}</div>`);
+  if(p.nota){ av+=`<div class="note">${multi?'<b>'+shortName(p.n)+'.</b> ':''}${p.nota}</div>`; nav++; warn=true }
+  (p.avisos||[]).forEach(a=>{ av+=`<div class="note info">${multi?'<b>'+shortName(p.n)+'.</b> ':''}${a}</div>`; nav++ });
  });
+ if(nav) h+=`<details class="avisos${warn?'':' info'}" id="avBox"${avOpen?' open':''}><summary><span class="sem ${warn?'ambar':'verde'}"></span>${nav} ${nav===1?'aviso':'avisos'} del procedimiento<i>ver</i></summary>${av}</details>`;
  const secs=[];
  items.forEach((it,k)=>{ const s=(multi?(it.pn||'')+' · ':'')+(it.sec||'Códigos'); let g=secs.find(x=>x.s===s); if(!g){g={s,rows:[]};secs.push(g)} g.rows.push(k) });
- secs.forEach(g=>{
-  h+=`<div class="sec">${g.s}</div>`;
-  g.rows.forEach(k=>{
+ secs.forEach((g,si)=>{
+  const tot=g.rows.length, act=g.rows.filter(k=>items[k].on).length, abierto=verTodo||secOpen.has(g.s);
+  const vis=abierto?g.rows:g.rows.filter(k=>items[k].on||items[k]._vis);
+  h+=`<div class="sec">${g.s}<span class="secn">${act}/${tot}</span></div>`;
+  vis.forEach(k=>{
    const it=items[k], d=it.d||{d:'—',u:0,a:0};
    const isCm=!!d.cm, isAdd=!!d.addon, rk=riesgo(it);
    h+=`<div class="row${it.on?'':' off'}" data-k="${k}">
@@ -636,11 +740,18 @@ function renderSheet(){
      ${isCm?`<input type="number" step="0.1" min="0" class="uvrin" data-k="${k}" value="${uvrOf(it)}" title="UVR a criterio médico">`:''}</div>
     <div class="val" id="v${k}"></div></div>`;
   });
+  const ocultos=tot-vis.length;
+  if(ocultos>0) h+=`<button type="button" class="more" data-si="${si}">Ver ${ocultos} ${ocultos===1?'código posible':'códigos posibles'} más</button>`;
+  else if(abierto&&!verTodo&&tot>act) h+=`<button type="button" class="more" data-si="${si}" data-cierra="1">Mostrar solo los marcados</button>`;
  });
  h+=`<div class="addzone"><input type="text" id="addq" placeholder="Añadir otro código — número o descripción (toda la base del tarifario)" autocomplete="off"><div class="results" id="addres"></div></div>`;
  $('#sheet').innerHTML=h;
  $('#sheet').querySelectorAll('.x[data-rm]').forEach(el=>el.onclick=()=>removePack(el.dataset.rm));
- $('#sheet').querySelectorAll('.ck').forEach(el=>el.onchange=()=>{items[el.dataset.k].on=el.checked;el.closest('.row').classList.toggle('off',!el.checked);calc()});
+ $('#sheet').querySelectorAll('button.more').forEach(el=>el.onclick=()=>{const g=secs[+el.dataset.si]; if(!g) return;
+  if(el.dataset.cierra) secOpen.delete(g.s); else secOpen.add(g.s); renderSheet(); calc()});
+ const vtb=document.getElementById('vtBtn'); if(vtb) vtb.onclick=()=>{verTodo=!verTodo; if(!verTodo) secOpen.clear(); renderSheet(); calc()};
+ const avb=document.getElementById('avBox'); if(avb) avb.ontoggle=()=>{avOpen=avb.open};
+ $('#sheet').querySelectorAll('.ck').forEach(el=>el.onchange=()=>{items[el.dataset.k].on=el.checked; items[el.dataset.k]._vis=true;el.closest('.row').classList.toggle('off',!el.checked);calc()});
  $('#sheet').querySelectorAll('.qt').forEach(el=>el.oninput=()=>{items[el.dataset.k].q=Math.max(1,+el.value||1);calc()});
  $('#sheet').querySelectorAll('.via').forEach(el=>el.onchange=()=>{items[el.dataset.k].via=el.value;calc()});
  $('#sheet').querySelectorAll('.uvrin').forEach(el=>el.oninput=()=>{items[el.dataset.k].uvr=+el.value||0;calc()});
@@ -729,13 +840,14 @@ function calc(){
  const eqTot=eqs.reduce((t,e)=>t+e.v,0);
  if(eqTot>0){ h+=eqs.map(e=>`<div class="sumrow eqr"><span>${esc(e.n)}</span><span>${money(e.v)}</span></div>`).join('');
   h+=`<div class="sumrow total2"><span>Total con equipos</span><span>${money(totalPro+eqTot)}</span></div>`; }
+ let h2='', hR='', hK='';
  // neto estimado tras la retención en la fuente
- if(act.length) h+=`<div class="sumrow sub" style="padding-top:6px">Neto estimado tras retención del 10%: ${team.map(t=>t[0].toLowerCase()+' '+money(t[2]*0.9)).join(' · ')}</div>`;
- if(nota) h+=`<div class="sumrow sub">${nota}</div>`;
+ if(act.length) h2+=`<div class="sumrow sub" style="padding-top:6px">Neto estimado tras retención del 10%: ${team.map(t=>t[0].toLowerCase()+' '+money(t[2]*0.9)).join(' · ')}</div>`;
+ if(nota) h2+=`<div class="sumrow sub">${nota}</div>`;
  // reglas de la aseguradora elegida
  const segv=(docData().seg||'').trim();
  REGLAS.forEach((r,i)=>{ if(r.seg!==segv) return; const k=r.n(); if(r.cuando(k))
-  h+=`<div class="rule"><b>${esc(r.seg.replace(/\.$/,''))}.</b> ${r.txt(k)}<button type="button" onclick="aplicarRegla(${i})">Aplicar la regla</button></div>` });
+  hR+=`<div class="rule"><b>${esc(r.seg.replace(/\.$/,''))}.</b> ${r.txt(k)}<button type="button" onclick="aplicarRegla(${i})">Aplicar la regla</button></div>` });
  // revisión de auditoría
  if(act.length){
   const rk={rojo:[],glosa:[],solo18:[],solo14:[]};
@@ -752,9 +864,9 @@ function calc(){
   if(vd.length) b+=`<div class="rk"><span class="sem ambar"></span><span>Al 100% por vía distinta: <b>${vd.join(', ')}</b>. Las incisiones o accesos independientes deben constar en el protocolo.</span></div>`;
   if(norma.length) b+=`<div class="rk"><span class="sem ambar"></span><span>Por encima de la norma escrita: ${norma.join('; ')}.</span></div>`;
   if(!b) b=`<div class="rk"><span class="sem verde"></span><span>Sin observaciones para auditoría.</span></div>`;
-  h+=`<div class="riskbox"><div class="rk-h">Revisión de auditoría</div>${b}</div>`;
+  hK=`<div class="riskbox"><div class="rk-h">Revisión de auditoría</div>${b}</div>`;
  }
- $('#sum').innerHTML=h;
+ $('#sum').innerHTML=h; const s2=document.getElementById('sum2'); if(s2) s2.innerHTML=hR+hK+h2;
  window._calc={act,bruto,brutoBase,modPct,uvrTot,cir,a1,a2,anes,totalPro,pq,co,ay,team,eqs,eqTot,
   emer:ce.checked,comp:cm.checked};
  // barra fija del móvil
@@ -1138,7 +1250,7 @@ function abrirCaso(id){
  if(sn.rep&&$('#rep').querySelector('[value="'+sn.rep+'"]')) $('#rep').value=sn.rep;
  if(sn.crit) $('#crit').value=sn.crit; $('#mEme').checked=!!sn.emer; $('#mCom').checked=!!sn.comp; $('#mCom').dataset.auto='0';
  (sn.eq||[]).forEach(e=>{const x=EQ.find(q=>q.id===e.id); if(x){x.on=!!e.on; x.v=+e.v||0; if(x.libre) x.n=e.n||''}}); renderEq();
- window._doc={...(sn.doc||{})};
+ window._doc={...(sn.doc||{})}; verTodo=false; secOpen.clear(); avOpen=false; plegarLista();
  openG[cur.g]=true; renderList($('#q').value); renderSheet(); calc(); renderDoc();
  tab='plan'; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==='plan')); renderOut();
  const sh=document.getElementById('sheet'); if(sh) sh.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1310,7 +1422,7 @@ $('#q').oninput=()=>renderList($('#q').value);
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');tab=t.dataset.t;renderOut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarPDF()});
 setTimeout(()=>{ try{initDL()}catch(e){} try{asegurarPDF()}catch(e){} }, 1200);
-load(); renderList(''); renderDoc(); renderBuscador(); renderEq(); renderOut();
+load(); renderList(''); renderDoc(); renderBuscador(); renderEq(); renderInicio(); renderOut();
 document.getElementById('mtot').onclick=()=>{const p=document.querySelector('.panel.sum'); if(p) p.scrollIntoView({behavior:'smooth',block:'start'})};
 document.getElementById('mpdf').onclick=function(){pdf('planilla',this)};
 if('serviceWorker' in navigator && /github\.io$/.test(location.hostname)){
